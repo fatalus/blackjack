@@ -1,61 +1,102 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <time.h>
-
-int pullCard(void);
+#include "blackjack.h"
 
 int main(void) {
-  int player = 0;
-  int bank = 0;
+  int player = 0, bank = 0;
+  int card, hidden_card;
   char entered_value;
 
   srand((unsigned int)time(NULL));
+  shuffleDeck();
 
   printf("=== BLACK JACK ===\n\n");
 
-  // Player pulls 2 cards initially
-  player += pullCard();
-  player += pullCard();
+  printf("Your cards:\n");
+  card = pullCard();
+  printCard(card);
+  player += cardValue(card);
 
-  // Dealer
-  bank += pullCard();
+  card = pullCard();
+  printCard(card);
+  player += cardValue(card);
 
-  while (player <= 21) {
-    printf("Weitere Karte? (j/n): ");
+  printf("Your total: %d\n\n", player);
+
+  printf("Bank's cards:\n");
+  card = pullCard();
+  printCard(card);
+  bank += cardValue(card);
+
+  hidden_card = pullCard();
+  // no print
+
+  while (player < 21) {
+    printf("Do you want to draw another card? (y/n): ");
     scanf(" %c", &entered_value);
 
-    if (entered_value != 'j' && entered_value != 'J')
+    if (entered_value == 'y' || entered_value == 'Y') {
+      card = pullCard();
+      printCard(card);
+      player += cardValue(card);
+      printf("Your total: %d\n\n", player);
+    } else {
       break;
-
-    player += pullCard();
+    }
   }
 
-  /* Spieler über 21: sofort verloren */
+  printf("\nReveal:\n");
+  printCard(hidden_card);
+  printf("Bank's total: %d\n\n", bank);
+
   if (player > 21) {
-    printf("Du hast mehr als 21 und verlierst!\n");
+    printf("You lost! Your total is over 21.\n");
     return 0;
   }
 
-  /* Bank zieht, bis sie mindestens 17 hat */
-  printf("\nDie Bank zieht:\n");
   while (bank < 17) {
-    bank += pullCard();
+    card = pullCard();
+    printCard(card);
+    bank += cardValue(card);
   }
 
-  if (bank > 21 || player > bank)
-    printf("Du hast gewonnen!\n");
-  else
-    printf("Die Bank gewinnt!\n");
+  printf("You %d / Bank %d\n", player, bank);
+  if (bank > 21 || player > bank) {
+    printf("You won!\n");
+  } else if (player < bank) {
+    printf("You lost!\n");
+  } else {
+    printf("It's a tie!\n");
+  }
 
   return 0;
 }
 
 int pullCard(void) {
-  const char *names[13] = {"2", "3",  "4",    "5",    "6",      "7",  "8",
-                           "9", "10", "Bube", "Dame", "Koenig", "Ass"};
-  const int values[13] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 11};
+  return deck[next_card++];
+}
 
-  int id = rand() % 13;
-  printf("  Karte: %s (Wert %d)\n", names[id], values[id]);
-  return values[id];
+int cardValue(int card) {
+  // durch 13 ergibt den Index des Kartenwertes, der rest ergibt das Deck
+  return VALUES[card % 13];
+}
+
+void shuffleDeck(void)
+{
+  int i, j, tmp;
+
+  for (i = 0; i < CARD_COUNT; i++)
+    deck[i] = i;
+
+  for (i = CARD_COUNT - 1; i > 0; i--)
+  {
+    j = rand() % (i + 1);
+    tmp = deck[i];
+    deck[i] = deck[j];
+    deck[j] = tmp;
+  }
+
+  next_card = 0;
+}
+
+void printCard(int card) {
+    printf("  %s %s (Wert %d)\n", SUITS[card / 13], RANKS[card % 13], cardValue(card));
 }
