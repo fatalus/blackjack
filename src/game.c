@@ -1,4 +1,5 @@
-#include "blackjack.h"
+#include "game.h"
+#include "card.h"
 
 void setupGame(Game *game) {
     printf("\e[1;1H\e[2J"); // clears screen

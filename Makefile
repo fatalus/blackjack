@@ -1,4 +1,5 @@
 CC      := gcc
+CPPFLAGS = -Iinclude
 CFLAGS  := -Wall -Wextra -std=c11 -O2 -MMD -MP
 LDFLAGS :=
 LDLIBS  :=
@@ -18,7 +19,7 @@ $(TARGET): $(OBJS)
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
 clean:
 	rm -rf $(BUILD_DIR) $(TARGET)

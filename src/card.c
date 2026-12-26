@@ -1,4 +1,4 @@
-#include "blackjack.h"
+#include "card.h"
 
 void createDeck(Card deck[CARD_COUNT]) {
   int index = 0;
@@ -43,6 +43,19 @@ void printCard(Card card) {
   char *valueNames[] = {"2", "3", "4", "5", "6", "7", "8", "9", "10", "Bube", "Dame", "König", "Ass"};
 
   printf("Card: %s of %s\n", valueNames[card.value - 2], suitNames[card.suit]);
+}
+
+void displayAsciiCard(Card card) {
+  char *suitSymbols[] = {"♥", "♦", "♠", "♣"};
+  char *valueNames[] = {"2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"};
+
+  printf("┌─────────┐\n");
+  printf("│%2s       │\n", valueNames[card.value - 2]);
+  printf("│         │\n");
+  printf("│    %s    │\n", suitSymbols[card.suit]);
+  printf("│         │\n");
+  printf("│       %2s│\n", valueNames[card.value - 2]);
+  printf("└─────────┘\n");
 }
 
 // TODO: https://www.asciiart.eu/miscellaneous/playing-cards to display cards

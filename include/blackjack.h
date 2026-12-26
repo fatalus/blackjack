@@ -1,7 +1,14 @@
+/*
+ * This header file defines the structures and constants used in the Blackjack game implementation.
+ * Also responsible for including all neccessary libraries and header files. 
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 #include <string.h>
+
+#pragma once
 
 #ifndef BLACKJACK_H
 #define BLACKJACK_H
@@ -42,14 +49,4 @@ typedef struct {
   int player_count;
 } Game;
 
-// Card actions:
-void createDeck(Card deck[CARD_COUNT]);
-void shuffleDeck(Card deck[CARD_COUNT]);
-void printCard(Card card);
-
-Card drawCard(Card deck[CARD_COUNT]);
-
-// game
-void setupGame(Game *game);
-void printMessage(const char *message);
 #endif

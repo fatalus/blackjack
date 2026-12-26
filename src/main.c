@@ -1,9 +1,9 @@
-#include "blackjack.h"
+#include "game.h"
+#include "card.h"
 
 int main(void) {
   Game game = {0};
   
-  // Game setup
   setupGame(&game);
 
   printf("First card is: \n");
