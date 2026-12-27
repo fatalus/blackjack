@@ -23,18 +23,10 @@ void shuffleDeck(Card deck[CARD_COUNT]) {
   }
 }
 
-Card drawCard(Card deck[CARD_COUNT]) {
-  Card card;
-  for (int i = 0; i < CARD_COUNT; i++) {
-    // suit 5 meaning invalid suid aka. it is already drawn
-    if (deck[i].value != 0 && deck[i].suit != 5) {
-      card = deck[i];
-      deck[i].value = 0;
-      deck[i].suit = 5; // remove from arr
-      break;
-    }
-  }
-
+Card drawCard(Card deck[CARD_COUNT], int *deck_position) {
+  Card card = deck[*deck_position];
+  (*deck_position)++;
+  
   return card;
 }
 

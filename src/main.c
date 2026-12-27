@@ -6,8 +6,16 @@ int main(void) {
   
   setupGame(&game);
 
-  printf("First card is: \n");
-  printCard(game.deck[0]);
+  for (int i = 0; i < game.player_count; i++) {
+    printf("Player %d: %s\n", i + 1, game.players[i].name);
+    printf("Balance: %d\n", game.players[i].balance);
+    printf("Hand score: %d\n", game.players[i].hand.score);
+    printf("Cards:\n");
+    for (int j = 0; j < game.players[i].hand.card_count; j++) {
+      displayAsciiCard(game.players[i].hand.cards[j]);
+    }
+    printf("\n");
+  }
 
   return 0;
 }

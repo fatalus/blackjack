@@ -3,10 +3,12 @@
 
 void setupGame(Game *game) {
     printf("\e[1;1H\e[2J"); // clears screen
+    printf("\n");
     srand((unsigned int)time(NULL));
 
     createDeck(game->deck);
     shuffleDeck(game->deck);
+    game->deck_position = 0;
 
     printMessage("Welcome to Blackjack!");
 
@@ -17,6 +19,7 @@ void setupGame(Game *game) {
         size_t len = strlen(game->players[i].name);
         if (len > 0 && game->players[i].name[len - 1] == '\n') {
             game->players[i].name[len - 1] = '\0';
+            game->players[i].balance = INITIAL_BALANCE;
         }
 
         if (strlen(game->players[i].name) == 0) {
@@ -24,7 +27,7 @@ void setupGame(Game *game) {
         }
 
         for (int j = 0; j < 2; j++) {
-            Card card = drawCard(game->deck);
+            Card card = drawCard(game->deck, &game->deck_position);
             game->players[i].hand.cards[j] = card;
 
             game->players[i].hand.score += (card.value > 10) ? 10 : card.value; // face cards are worth 10
@@ -42,7 +45,7 @@ void setupGame(Game *game) {
     dealer->hand.card_count = 2;
 
     for (int i = 0; i < 2; i++) {
-        Card card = drawCard(game->deck);
+        Card card = drawCard(game->deck, &game->deck_position);
         dealer->hand.cards[i] = card;
 
         dealer->hand.score += (card.value > 10) ? 10 : card.value; // face cards are worth 10

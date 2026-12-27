@@ -16,6 +16,7 @@
 #define CARD_COUNT 52
 #define MAX_HAND_CARDS 12
 #define MAX_PLAYERS 4
+#define INITIAL_BALANCE 1000
 
 typedef struct {
   int value;

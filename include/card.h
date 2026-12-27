@@ -10,6 +10,6 @@ void shuffleDeck(Card deck[CARD_COUNT]);
 void printCard(Card card);
 void displayAsciiCard(Card card);
 
-Card drawCard(Card deck[CARD_COUNT]);
+Card drawCard(Card deck[CARD_COUNT], int *deck_position);
 
 #endif
