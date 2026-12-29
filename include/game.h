@@ -6,6 +6,9 @@
 #define GAME_H
 
 void setupGame(Game *game);
-void printMessage(const char *message);
+void playerTurn(Game *game, Player *player);
+void dealerTurn(Game *game);
+
+int calculateScore(Hand *hand);
 
 #endif

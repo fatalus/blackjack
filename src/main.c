@@ -1,8 +1,10 @@
 #include "game.h"
 #include "card.h"
+#include "utils.h"
 
-int main(void) {
+int main(int argc, char *argv[]) {
   Game game = {0};
+  handleArguments(argc, argv, &game);
   
   setupGame(&game);
 

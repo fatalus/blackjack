@@ -1,5 +1,6 @@
 #include "game.h"
 #include "card.h"
+#include "utils.h"
 
 void setupGame(Game *game) {
     printf("\e[1;1H\e[2J"); // clears screen
@@ -29,11 +30,9 @@ void setupGame(Game *game) {
         for (int j = 0; j < 2; j++) {
             Card card = drawCard(game->deck, &game->deck_position);
             game->players[i].hand.cards[j] = card;
-
-            game->players[i].hand.score += (card.value > 10) ? 10 : card.value; // face cards are worth 10
         }
-
         game->players[i].hand.card_count = 2;
+        game->players[i].hand.score = calculateScore(&game->players[i].hand);
 
         game->player_count++;
     }
@@ -47,42 +46,91 @@ void setupGame(Game *game) {
     for (int i = 0; i < 2; i++) {
         Card card = drawCard(game->deck, &game->deck_position);
         dealer->hand.cards[i] = card;
+    }
 
-        dealer->hand.score += (card.value > 10) ? 10 : card.value; // face cards are worth 10
+    dealer->hand.score = calculateScore(&dealer->hand);
+}
+
+void playerTurn(Game *game, Player *player) {
+    while (!player->hand.is_standing && !player->hand.is_busted) {
+        printf("\n%s's turn. Current score: %d\n", player->name, player->hand.score);
+        printf("Choose an action: (h)it or (s)tand: ");
+        
+        char action;
+        scanf(" %c", &action);
+
+        if (action == 'h') {
+            Card card = drawCard(game->deck, &game->deck_position);
+            player->hand.cards[player->hand.card_count++] = card;
+
+            player->hand.score = calculateScore(&player->hand);
+
+            printf("%s drew a card: ", player->name);
+            displayAsciiCard(card);
+            printf("New score: %d\n", player->hand.score);
+
+            if (player->hand.score > 21) {
+                player->hand.is_busted = 1;
+                printf("%s busted!\n", player->name);
+            }
+        } else if (action == 's') {
+            player->hand.is_standing = 1;
+            printf("%s stands with a score of %d.\n", player->name, player->hand.score);
+        } else {
+            printf("Invalid action. Please choose 'h' or 's'.\n");
+        }
     }
 }
 
-void printMessage(const char *message) {
-    int columns = getenv("COLUMNS") ? atoi(getenv("COLUMNS")) : 80;
-    int message_length = strlen(message);
+void dealerTurn(Game *game) {
+    Player *dealer = &game->dealer;
 
-    printf("┌");
-    for (int i = 0; i < columns - 2; i++) {
-        printf("-");
+    printf("\nDealer's turn. Current score: %d\n", dealer->hand.score);
+
+    while (dealer->hand.score < 17) {
+        Card card = drawCard(game->deck, &game->deck_position);
+        dealer->hand.cards[dealer->hand.card_count++] = card;
+
+        dealer->hand.score = calculateScore(&dealer->hand);
+
+        printf("Dealer drew a card: ");
+        displayAsciiCard(card);
+
+        char debug_message[100];
+        snprintf(debug_message, sizeof(debug_message), "Dealer drew a card: %s of %s", card.name, (card.suit == 0) ? "Herz" : (card.suit == 1) ? "Karo" : (card.suit == 2) ? "Pike" : "Kreuz");
+        debugPrint(debug_message, game);
     }
-    printf("┐\n");
-    
-    if (message_length < columns - 2) {
-        int padding = (columns - 2 - message_length) / 2;
-        printf("|");
-        for (int i = 0; i < padding; i++) {
-            printf(" ");
-        }
-        printf("%s", message);
-        for (int i = 0; i < padding; i++) {
-            printf(" ");
-        }
-        if ((columns - 2 - message_length) % 2 != 0) {
-            printf(" ");
-        }
-        printf("|\n");
+
+    if (dealer->hand.score > 21) {
+        dealer->hand.is_busted = 1;
+        printf("Dealer busted!\n");
     } else {
-        printf("| %s |\n", message);
+        dealer->hand.is_standing = 1;
+        printf("Dealer stands with a score of %d.\n", dealer->hand.score);
     }
-    
-    printf("└");
-    for (int i = 0; i < columns - 2; i++) {
-        printf("-");
+}
+
+int calculateScore(Hand *hand) {
+    int score = 0;
+    int ace_count = 0;
+
+    for (int i = 0; i < hand->card_count; i++) {
+        Card card = hand->cards[i];
+
+        if (card.value > 10) {
+            score += 10;
+        } else if (card.value == 14) {
+            ace_count++;
+            score += 11; // for now
+        } else {
+            score += card.value;
+        }
     }
-    printf("┘\n");
+
+    while (score > 21 && ace_count > 0) {
+        score -= 10; // count Ace as 1 instead of 11
+        ace_count--;
+    }
+
+    return score;
 }

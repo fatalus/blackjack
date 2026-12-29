@@ -19,6 +19,10 @@
 #define INITIAL_BALANCE 1000
 
 typedef struct {
+  int debug;
+} GameSettings;
+
+typedef struct {
   int value;
   int suit; // 0 => Herz; 1 => Karo; 2 => Pike; 3 => Kreuz;
   char name[12];
@@ -48,6 +52,8 @@ typedef struct {
   Player dealer;
 
   int player_count;
+
+  GameSettings settings;
 } Game;
 
 #endif
