@@ -51,3 +51,7 @@ void debugPrint(const char *message, Game *game) {
         printf("[DEBUG] %s\n", message);
     }
 }
+
+void clearScreen() {
+    printf("\e[1;1H\e[2J");
+}

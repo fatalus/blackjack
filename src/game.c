@@ -3,7 +3,7 @@
 #include "utils.h"
 
 void setupGame(Game *game) {
-    printf("\e[1;1H\e[2J"); // clears screen
+    clearScreen();
     printf("\n");
     srand((unsigned int)time(NULL));
 
@@ -53,6 +53,16 @@ void setupGame(Game *game) {
 
 void playerTurn(Game *game, Player *player) {
     while (!player->hand.is_standing && !player->hand.is_busted) {
+        clearScreen();
+
+        printf("\nDealer's hand:\n");
+        displayAsciiCard(game->dealer.hand.cards[0]);
+        printf("Hidden card\n\n");
+
+        printf("\n%s's hand:\n", player->name);
+        for (int i = 0; i < player->hand.card_count; i++) {
+            displayAsciiCard(player->hand.cards[i]);
+        }
         printf("\n%s's turn. Current score: %d\n", player->name, player->hand.score);
         printf("Choose an action: (h)it or (s)tand: ");
         
@@ -65,7 +75,7 @@ void playerTurn(Game *game, Player *player) {
 
             player->hand.score = calculateScore(&player->hand);
 
-            printf("%s drew a card: ", player->name);
+            printf("%s drew a card: \n", player->name);
             displayAsciiCard(card);
             printf("New score: %d\n", player->hand.score);
 
@@ -93,8 +103,7 @@ void dealerTurn(Game *game) {
 
         dealer->hand.score = calculateScore(&dealer->hand);
 
-        printf("Dealer drew a card: ");
-        displayAsciiCard(card);
+        printf("Dealer drew a card: \n");
 
         char debug_message[100];
         snprintf(debug_message, sizeof(debug_message), "Dealer drew a card: %s of %s", card.name, (card.suit == 0) ? "Herz" : (card.suit == 1) ? "Karo" : (card.suit == 2) ? "Pike" : "Kreuz");
@@ -133,4 +142,63 @@ int calculateScore(Hand *hand) {
     }
 
     return score;
+}
+
+Player determineWinner(Game *game) {
+    Player *dealer = &game->dealer;
+    Player winner = {0};
+    int highest_score = 0;
+
+    for (int i = 0; i < game->player_count; i++) {
+        Player *player = &game->players[i];
+
+        if (!player->hand.is_busted && player->hand.score > highest_score) {
+            highest_score = player->hand.score;
+            winner = *player;
+        }
+    }
+
+    if (!dealer->hand.is_busted && dealer->hand.score > highest_score) {
+        winner = *dealer;
+    }
+
+    return winner;
+}
+
+void placeBets(Game *game) {
+    for (int i = 0; i < game->player_count; i++) {
+        Player *player = &game->players[i];
+
+        int bet = 0;
+        while (1) {
+            printf("%s, enter your bet (balance: %d): ", player->name, player->balance);
+            scanf("%d", &bet);
+
+            if (bet > 0 && bet <= player->balance) {
+                break;
+            } else {
+                printf("Invalid bet. Please enter a valid bet.\n");
+            }
+        }
+
+        player->bet = bet;
+        player->balance -= bet;
+    }
+}
+
+void payWinner(Game *game, Player winner) {
+    if (winner.is_dealer) {
+        printf("Dealer wins!\n");
+        return;
+    }
+
+    for (int i = 0; i < game->player_count; i++) {
+        Player *player = &game->players[i];
+
+        if (strcmp(player->name, winner.name) == 0) {
+            player->balance += player->bet * 2; // payout is 2x the bet
+            printf("%s wins and now has a balance of %d!\n", player->name, player->balance);
+            return;
+        }
+    }
 }
